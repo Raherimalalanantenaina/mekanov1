@@ -17,10 +17,11 @@ import {
 } from '../api/client';
 import { ChatThread } from '../components/ChatThread';
 import { useSync } from '../sync';
+import { GradientHeader, headerSegment } from '../components/GradientHeader';
 import { BouncyPressable } from '../components/Pressable';
 import { useI18n } from '../i18n';
 import { useTheme } from '../context/ThemeContext';
-import { font, radii, type ThemeColors } from '../theme';
+import { font, radii, shadow, type ThemeColors } from '../theme';
 import type { Appointment, Quote, QuoteMessage } from '../types';
 
 type Tab = 'quotes' | 'bookings';
@@ -127,29 +128,26 @@ export function RequestsScreen() {
 
   return (
     <View style={styles.root}>
-      <View style={[styles.head, { paddingTop: insets.top + 14 }]}>
-        <Text style={styles.title}>{t('myRequests')}</Text>
-      </View>
-      <View style={styles.tabs}>
-        <BouncyPressable
-          onPress={() => setTab('quotes')}
-          style={[styles.tab, tab === 'quotes' && styles.tabActive]}
-        >
-          <Text style={[styles.tabText, tab === 'quotes' && styles.tabTextActive]}>
-            {t('quotes')}
-          </Text>
-        </BouncyPressable>
-        <BouncyPressable
-          onPress={() => setTab('bookings')}
-          style={[styles.tab, tab === 'bookings' && styles.tabActive]}
-        >
-          <Text
-            style={[styles.tabText, tab === 'bookings' && styles.tabTextActive]}
+      <GradientHeader title={t('myRequests')}>
+        <View style={headerSegment.bar}>
+          <BouncyPressable
+            onPress={() => setTab('quotes')}
+            style={[headerSegment.btn, tab === 'quotes' && headerSegment.btnActive]}
           >
-            {t('bookings')}
-          </Text>
-        </BouncyPressable>
-      </View>
+            <Text style={[headerSegment.text, tab === 'quotes' && { color: colors.teal }]}>
+              {t('quotes')}
+            </Text>
+          </BouncyPressable>
+          <BouncyPressable
+            onPress={() => setTab('bookings')}
+            style={[headerSegment.btn, tab === 'bookings' && headerSegment.btnActive]}
+          >
+            <Text style={[headerSegment.text, tab === 'bookings' && { color: colors.teal }]}>
+              {t('bookings')}
+            </Text>
+          </BouncyPressable>
+        </View>
+      </GradientHeader>
 
       {loading ? (
         <ActivityIndicator color={colors.teal} style={{ marginTop: 40 }} />
@@ -225,7 +223,7 @@ const createStyles = (colors: ThemeColors) =>
     flex: 1,
     paddingVertical: 10,
     borderRadius: radii.pill,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.card,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: colors.line,
@@ -234,12 +232,11 @@ const createStyles = (colors: ThemeColors) =>
   tabText: { fontWeight: font.bold, color: colors.muted },
   tabTextActive: { color: colors.white },
   card: {
-    backgroundColor: colors.bg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.md,
-    padding: 14,
-    marginBottom: 10,
+    backgroundColor: colors.card,
+    borderRadius: radii.lg,
+    padding: 16,
+    marginBottom: 12,
+    ...shadow.card,
   },
   cardTitle: { fontWeight: font.extrabold, color: colors.ink, fontSize: 15 },
   cardDesc: { color: colors.muted, marginTop: 4, lineHeight: 19 },

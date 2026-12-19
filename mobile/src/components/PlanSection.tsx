@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { fetchPaymentProviders } from '../api/client';
 import { PLAN_FEATURES, PLAN_IDS, planName, useAppConfig } from '../appConfig';
 import { useTheme } from '../context/ThemeContext';
 import { useI18n, type TKey } from '../i18n';
-import { font, radii, type ThemeColors } from '../theme';
+import { font, radii, shadow, type ThemeColors } from '../theme';
 import type { Garage, PaymentProviderInfo, PlanId } from '../types';
 import { BouncyPressable } from './Pressable';
 import { PaymentSheet } from './PaymentSheet';
@@ -16,7 +17,7 @@ import { PaymentSheet } from './PaymentSheet';
  * confirme le paiement.
  */
 export function PlanSection({ garage, onChanged }: { garage: Garage; onChanged: () => void }) {
-  const { colors } = useTheme();
+  const { colors, gradients } = useTheme();
   const styles = React.useMemo(() => createStyles(colors), [colors]);
   const { t, lang } = useI18n();
   const { config } = useAppConfig();
@@ -51,8 +52,15 @@ export function PlanSection({ garage, onChanged }: { garage: Garage; onChanged: 
   return (
     <View style={styles.wrap}>
       <Text style={styles.title}>{t('myPlan')}</Text>
-      <View style={styles.currentBox}>
-        <Ionicons name="ribbon" size={20} color={colors.amberDark} />
+      <LinearGradient
+        colors={gradients.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.currentBox}
+      >
+        <View style={styles.currentIcon}>
+          <Ionicons name="ribbon" size={20} color={colors.amber} />
+        </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.currentLabel}>{t('currentPlan')}</Text>
           <Text style={styles.currentName}>{planName(config, current, lang)}</Text>
@@ -64,7 +72,7 @@ export function PlanSection({ garage, onChanged }: { garage: Garage; onChanged: 
             </Text>
           )}
         </View>
-      </View>
+      </LinearGradient>
       {current !== 'free' && daysLeft != null && daysLeft <= 7 && (
         <View style={styles.pendingBox}>
           <Ionicons name="alarm-outline" size={15} color={colors.amberDark} />
@@ -144,14 +152,21 @@ const createStyles = (colors: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      backgroundColor: colors.amberSoft,
-      borderRadius: radii.md,
-      padding: 14,
-      marginBottom: 10,
+      borderRadius: radii.lg,
+      padding: 16,
+      marginBottom: 12,
     },
-    currentLabel: { color: colors.muted, fontSize: 11.5 },
-    currentName: { color: colors.ink, fontSize: 16, fontWeight: font.extrabold },
-    sub: { color: colors.muted, fontSize: 12, marginTop: 2 },
+    currentIcon: {
+      width: 42,
+      height: 42,
+      borderRadius: 21,
+      backgroundColor: 'rgba(255,255,255,0.16)',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    currentLabel: { color: 'rgba(255,255,255,0.75)', fontSize: 11.5 },
+    currentName: { color: colors.white, fontSize: 18, fontWeight: font.black },
+    sub: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 2 },
     pendingBox: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -165,12 +180,13 @@ const createStyles = (colors: ThemeColors) =>
     },
     pendingText: { color: colors.ink, fontSize: 12.5, fontWeight: font.bold, flex: 1 },
     card: {
-      borderWidth: 1,
-      borderColor: colors.line,
-      borderRadius: radii.md,
-      padding: 14,
-      marginBottom: 10,
-      backgroundColor: colors.bg,
+      borderWidth: 2,
+      borderColor: 'transparent',
+      borderRadius: radii.lg,
+      padding: 16,
+      marginBottom: 12,
+      backgroundColor: colors.card,
+      ...shadow.card,
     },
     cardCurrent: { borderColor: colors.teal, borderWidth: 2 },
     cardHead: {

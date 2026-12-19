@@ -17,11 +17,12 @@ import {
   setAppointmentStatus,
 } from '../api/client';
 import { ChatThread } from '../components/ChatThread';
+import { GradientHeader } from '../components/GradientHeader';
 import { BouncyPressable } from '../components/Pressable';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useI18n } from '../i18n';
-import { font, radii, type ThemeColors } from '../theme';
+import { font, radii, shadow, type ThemeColors } from '../theme';
 import type { Appointment, Quote, QuoteMessage } from '../types';
 import { notify } from '../components/Notifier';
 import { useSync } from '../sync';
@@ -156,9 +157,7 @@ export function GarageInboxScreen({ embedded = false }: { embedded?: boolean } =
   return (
     <View style={styles.root}>
       {!embedded && (
-        <View style={[styles.head, { paddingTop: insets.top + 14 }]}>
-          <Text style={styles.title}>{t('inboxTitle')}</Text>
-        </View>
+        <GradientHeader title={t('inboxTitle')} style={{ marginBottom: 12 }} />
       )}
       <View style={styles.tabs}>
         <BouncyPressable
@@ -271,7 +270,7 @@ const createStyles = (colors: ThemeColors) =>
     flex: 1,
     paddingVertical: 10,
     borderRadius: radii.pill,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.card,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: colors.line,
@@ -280,12 +279,11 @@ const createStyles = (colors: ThemeColors) =>
   tabText: { fontWeight: font.bold, color: colors.muted, fontSize: 13 },
   tabTextActive: { color: colors.white },
   card: {
-    backgroundColor: colors.bg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.md,
-    padding: 14,
-    marginBottom: 10,
+    backgroundColor: colors.card,
+    borderRadius: radii.lg,
+    padding: 16,
+    marginBottom: 12,
+    ...shadow.card,
   },
   cardTitle: { fontWeight: font.extrabold, color: colors.ink },
   cardDesc: { color: colors.muted, marginTop: 4, lineHeight: 19 },

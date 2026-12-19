@@ -5,6 +5,7 @@ import {
   Linking,
   RefreshControl,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -12,13 +13,15 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import { fetchGarages, getFavorites, toggleFavorite, trackGarage } from '../api/client';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { GarageCard, GarageCardSkeleton } from '../components/GarageCard';
+import { HeroDecor } from '../components/HeroDecor';
 import { OfflineBanner } from '../components/OfflineBanner';
 import { BouncyPressable } from '../components/Pressable';
 import { useAuth } from '../context/AuthContext';
@@ -27,7 +30,7 @@ import { isOpenNow } from '../hours';
 import { useI18n } from '../i18n';
 import { configText, garageFeatures, useAppConfig } from '../appConfig';
 import { localized } from '../serviceCatalog';
-import { font, radii, type ThemeColors } from '../theme';
+import { font, radii, shadow, type ThemeColors } from '../theme';
 import type { Garage } from '../types';
 import type { RootStackParamList } from '../navigation/types';
 import { notify } from '../components/Notifier';
@@ -39,7 +42,8 @@ export function HomeScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { offline, refreshConnectivity } = useAuth();
   const { t, lang } = useI18n();
-  const { colors } = useTheme();
+  const { colors, gradients } = useTheme();
+  const isFocused = useIsFocused();
   const { config, catalog, logoUri } = useAppConfig();
   const styles = React.useMemo(() => createStyles(colors), [colors]);
   const { width } = useWindowDimensions();
@@ -169,7 +173,7 @@ export function HomeScreen() {
         horizontal
         showsHorizontalScrollIndicator={false}
         style={{ marginHorizontal: -pad }}
-        contentContainerStyle={{ gap: 8, paddingHorizontal: pad }}
+        contentContainerStyle={{ gap: 10, paddingHorizontal: pad, paddingVertical: 4 }}
       >
         {[null, ...catalog].map((c) => {
           const active = c ? activeCategory === c.id : activeCategory === null;
@@ -177,14 +181,31 @@ export function HomeScreen() {
             <BouncyPressable
               key={c?.id ?? '__all'}
               onPress={() => applyCategory(c?.id ?? null)}
-              style={[styles.catChip, active && styles.catChipActive]}
+              style={styles.catTile}
             >
-              {c ? (
-                <CategoryIcon category={c} size={17} color={active ? colors.white : colors.teal} />
+              {active ? (
+                <LinearGradient
+                  colors={gradients.hero}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.catIcon}
+                >
+                  {c ? (
+                    <CategoryIcon category={c} size={24} color={colors.white} />
+                  ) : (
+                    <Ionicons name="apps" size={22} color={colors.white} />
+                  )}
+                </LinearGradient>
               ) : (
-                <Ionicons name="apps" size={15} color={active ? colors.white : colors.teal} />
+                <View style={[styles.catIcon, styles.catIconIdle]}>
+                  {c ? (
+                    <CategoryIcon category={c} size={24} color={colors.teal} />
+                  ) : (
+                    <Ionicons name="apps" size={22} color={colors.teal} />
+                  )}
+                </View>
               )}
-              <Text style={[styles.catChipText, active && styles.catChipTextActive]} numberOfLines={1}>
+              <Text style={[styles.catLabel, active && styles.catLabelActive]} numberOfLines={2}>
                 {c ? localized(c, lang) : t('allSubtypes')}
               </Text>
             </BouncyPressable>
@@ -227,25 +248,25 @@ export function HomeScreen() {
           <Ionicons
             name={sort === 'distance' ? 'navigate-outline' : 'star'}
             size={14}
-            color={sort === 'rating' ? colors.white : colors.ink}
+            color={sort === 'rating' ? colors.tealDeep : colors.ink}
           />
           <Text style={[styles.toolText, sort === 'rating' && styles.toolTextActive]}>
             {sort === 'distance' ? t('sortDistance') : t('sortRating')}
           </Text>
-          <Ionicons name="swap-vertical" size={13} color={sort === 'rating' ? colors.white : colors.faint} />
+          <Ionicons name="swap-vertical" size={13} color={sort === 'rating' ? colors.tealDeep : colors.faint} />
         </BouncyPressable>
         <BouncyPressable
           onPress={() => setOnlyOpen((v) => !v)}
           style={[styles.tool, onlyOpen && styles.toolActive]}
         >
-          <Ionicons name={onlyOpen ? 'time' : 'time-outline'} size={14} color={onlyOpen ? colors.white : colors.ink} />
+          <Ionicons name={onlyOpen ? 'time' : 'time-outline'} size={14} color={onlyOpen ? colors.tealDeep : colors.ink} />
           <Text style={[styles.toolText, onlyOpen && styles.toolTextActive]}>{t('openNow')}</Text>
         </BouncyPressable>
         <BouncyPressable
           onPress={() => setOnlyFav((v) => !v)}
           style={[styles.tool, onlyFav && styles.toolActive]}
         >
-          <Ionicons name={onlyFav ? 'heart' : 'heart-outline'} size={14} color={onlyFav ? colors.white : colors.ink} />
+          <Ionicons name={onlyFav ? 'heart' : 'heart-outline'} size={14} color={onlyFav ? colors.tealDeep : colors.ink} />
           <Text style={[styles.toolText, onlyFav && styles.toolTextActive]}>{t('favorites')}</Text>
         </BouncyPressable>
         {filtersActive && (
@@ -280,14 +301,26 @@ export function HomeScreen() {
 
   return (
     <View style={styles.root}>
-      <View style={[styles.header, { paddingTop: insets.top + 12, paddingHorizontal: pad }]}>
+      {/* En-tête en dégradé : icônes de la barre d'état en blanc tant que l'accueil est affiché */}
+      {isFocused && <StatusBar barStyle="light-content" />}
+      <LinearGradient
+        colors={gradients.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.header, { paddingTop: insets.top + 14, paddingHorizontal: pad }]}
+      >
+        <HeroDecor />
         <View style={styles.brandRow}>
-          <Image
-            source={logoUri ? { uri: logoUri } : require('../../assets/mekano-logo.png')}
-            style={styles.brandLogo}
-            resizeMode="contain"
-          />
-          <Text style={styles.brand}>{config.appName}</Text>
+          <View style={styles.brandLogoWrap}>
+            <Image
+              source={logoUri ? { uri: logoUri } : require('../../assets/mekano-logo.png')}
+              style={styles.brandLogo}
+              resizeMode="contain"
+            />
+          </View>
+          <Text style={styles.brand} numberOfLines={1}>
+            {config.appName}
+          </Text>
           {config.features.sos && (
             <BouncyPressable onPress={onSos} style={styles.sosBtn}>
               <Ionicons name="flash" size={14} color={colors.white} />
@@ -297,38 +330,40 @@ export function HomeScreen() {
         </View>
 
         <Text style={styles.heroTitle}>
-          {configText(config.texts.heroTitle1, lang, t('heroTitle1'))}{' '}
-          <Text style={{ color: colors.teal }}>
+          {configText(config.texts.heroTitle1, lang, t('heroTitle1'))}
+          {'\n'}
+          <Text style={{ color: colors.amber }}>
             {configText(config.texts.heroTitle2, lang, t('heroTitle2'))}
           </Text>
         </Text>
+      </LinearGradient>
 
-        <View style={styles.searchWrap}>
-          <Ionicons name="search" size={18} color={colors.faint} />
-          <TextInput
-            value={q}
-            onChangeText={setQ}
-            onSubmitEditing={() => search()}
-            placeholder={configText(config.texts.searchPlaceholder, lang, t('searchPlaceholder'))}
-            placeholderTextColor={colors.faint}
-            style={styles.search}
-            returnKeyType="search"
+      {/* Recherche à cheval sur le bas de l'en-tête */}
+      <View style={[styles.searchWrap, { marginHorizontal: pad }]}>
+        <Ionicons name="search" size={19} color={colors.teal} />
+        <TextInput
+          value={q}
+          onChangeText={setQ}
+          onSubmitEditing={() => search()}
+          placeholder={configText(config.texts.searchPlaceholder, lang, t('searchPlaceholder'))}
+          placeholderTextColor={colors.faint}
+          style={styles.search}
+          returnKeyType="search"
+        />
+        {q.length > 0 && (
+          <Ionicons
+            name="close-circle"
+            size={18}
+            color={colors.faint}
+            onPress={() => {
+              setQ('');
+              search('');
+            }}
           />
-          {q.length > 0 && (
-            <Ionicons
-              name="close-circle"
-              size={18}
-              color={colors.faint}
-              onPress={() => {
-                setQ('');
-                search('');
-              }}
-            />
-          )}
-          <BouncyPressable onPress={() => search()} style={styles.searchBtn}>
-            <Ionicons name="arrow-forward" size={17} color={colors.white} />
-          </BouncyPressable>
-        </View>
+        )}
+        <BouncyPressable onPress={() => search()} style={styles.searchBtn}>
+          <Ionicons name="arrow-forward" size={18} color={colors.tealDeep} />
+        </BouncyPressable>
       </View>
 
       <OfflineBanner offline={offline || isOfflineData} />
@@ -336,7 +371,7 @@ export function HomeScreen() {
       <FlatList
         data={loading ? [] : displayed}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingHorizontal: pad, paddingTop: 12, paddingBottom: 28 }}
+        contentContainerStyle={{ paddingHorizontal: pad, paddingTop: 14, paddingBottom: 28 }}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={listHeader}
         refreshControl={
@@ -405,76 +440,91 @@ const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.bg },
     header: {
-      paddingBottom: 12,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.line,
-      backgroundColor: colors.bg,
+      paddingBottom: 46,
+      borderBottomLeftRadius: radii.xl,
+      borderBottomRightRadius: radii.xl,
+      overflow: 'hidden',
     },
     brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    brandLogo: { width: 32, height: 32 },
-    brand: { flex: 1, color: colors.ink, fontSize: 17, fontWeight: font.black, letterSpacing: 0.2 },
+    brandLogoWrap: {
+      width: 40,
+      height: 40,
+      borderRadius: 14,
+      backgroundColor: colors.white,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    brandLogo: { width: 30, height: 30 },
+    brand: { flex: 1, color: colors.white, fontSize: 19, fontWeight: font.black, letterSpacing: 0.2 },
     sosBtn: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 5,
       backgroundColor: colors.danger,
       borderRadius: radii.pill,
-      paddingHorizontal: 12,
-      paddingVertical: 7,
+      paddingHorizontal: 14,
+      paddingVertical: 9,
+      borderWidth: 2,
+      borderColor: 'rgba(255,255,255,0.3)',
     },
-    sosText: { color: colors.white, fontWeight: font.extrabold, fontSize: 12 },
+    sosText: { color: colors.white, fontWeight: font.black, fontSize: 12.5, letterSpacing: 0.5 },
     heroTitle: {
-      color: colors.ink,
-      fontSize: 23,
+      color: colors.white,
+      fontSize: 31,
       fontWeight: font.black,
-      letterSpacing: -0.5,
-      lineHeight: 29,
-      marginTop: 14,
-      marginBottom: 12,
+      letterSpacing: -0.8,
+      lineHeight: 36,
+      marginTop: 22,
     },
     searchWrap: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 10,
-      backgroundColor: colors.field,
-      borderRadius: radii.md,
-      paddingLeft: 14,
-      paddingRight: 6,
-      height: 50,
+      backgroundColor: colors.card,
+      borderRadius: 22,
+      paddingLeft: 18,
+      paddingRight: 7,
+      height: 60,
+      marginTop: -30,
+      zIndex: 2,
+      ...shadow.float,
     },
-    search: { flex: 1, fontSize: 15, color: colors.ink },
+    search: { flex: 1, fontSize: 15.5, color: colors.ink },
     searchBtn: {
-      width: 38,
-      height: 38,
-      borderRadius: radii.sm,
-      backgroundColor: colors.teal,
+      width: 46,
+      height: 46,
+      borderRadius: 16,
+      backgroundColor: colors.amber,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    // Types de service
-    catChip: {
-      flexDirection: 'row',
+    // Types de service : tuiles icône + libellé
+    catTile: { width: 76, alignItems: 'center', gap: 7 },
+    catIcon: {
+      width: 60,
+      height: 60,
+      borderRadius: 20,
       alignItems: 'center',
-      gap: 7,
-      height: 38,
-      paddingHorizontal: 14,
-      borderRadius: radii.pill,
-      backgroundColor: colors.card,
-      borderWidth: 1,
-      borderColor: colors.line,
+      justifyContent: 'center',
     },
-    catChipActive: { backgroundColor: colors.teal, borderColor: colors.teal },
-    catChipText: { fontSize: 13, fontWeight: font.bold, color: colors.ink, maxWidth: 160 },
-    catChipTextActive: { color: colors.white },
+    catIconIdle: { backgroundColor: colors.card, ...shadow.card },
+    catLabel: {
+      fontSize: 11.5,
+      fontWeight: font.bold,
+      color: colors.muted,
+      textAlign: 'center',
+      lineHeight: 14,
+    },
+    catLabelActive: { color: colors.teal, fontWeight: font.black },
     subChip: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
-      height: 30,
-      paddingHorizontal: 12,
+      height: 32,
+      paddingHorizontal: 13,
       borderRadius: radii.pill,
-      backgroundColor: colors.field,
-      borderWidth: 1,
+      backgroundColor: colors.card,
+      borderWidth: 1.5,
       borderColor: 'transparent',
     },
     subChipActive: { backgroundColor: colors.tealSoft, borderColor: colors.teal },
@@ -486,58 +536,58 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       flexWrap: 'wrap',
       gap: 8,
-      marginTop: 14,
-      paddingTop: 14,
-      borderTopWidth: 1,
-      borderTopColor: colors.line,
+      marginTop: 16,
     },
     tool: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      height: 32,
-      paddingHorizontal: 12,
-      borderRadius: radii.sm,
-      backgroundColor: colors.field,
+      height: 36,
+      paddingHorizontal: 14,
+      borderRadius: radii.pill,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.line,
     },
-    toolActive: { backgroundColor: colors.teal },
+    toolActive: { backgroundColor: colors.amber, borderColor: colors.amber },
     toolText: { fontSize: 12.5, fontWeight: font.bold, color: colors.ink },
-    toolTextActive: { color: colors.white },
+    toolTextActive: { color: colors.tealDeep, fontWeight: font.extrabold },
     toolClear: {
-      width: 32,
-      height: 32,
-      borderRadius: radii.sm,
+      width: 36,
+      height: 36,
+      borderRadius: radii.pill,
       alignItems: 'center',
       justifyContent: 'center',
+      backgroundColor: colors.card,
       borderWidth: 1,
       borderColor: colors.line,
     },
     listHeader: {
       flexDirection: 'row',
-      alignItems: 'center',
+      alignItems: 'flex-end',
       justifyContent: 'space-between',
-      marginTop: 18,
-      marginBottom: 10,
+      marginTop: 22,
+      marginBottom: 12,
     },
-    listTitle: { fontSize: 15, fontWeight: font.extrabold, color: colors.ink },
-    sync: { fontSize: 11, color: colors.faint },
+    listTitle: { fontSize: 21, fontWeight: font.black, color: colors.ink, letterSpacing: -0.5 },
+    sync: { fontSize: 11, color: colors.faint, marginBottom: 3 },
     // Vide / erreur
     empty: { alignItems: 'center', paddingTop: 40, paddingHorizontal: 24, gap: 12 },
     emptyIcon: {
-      width: 60,
-      height: 60,
-      borderRadius: 30,
-      backgroundColor: colors.field,
+      width: 72,
+      height: 72,
+      borderRadius: 24,
+      backgroundColor: colors.card,
       alignItems: 'center',
       justifyContent: 'center',
+      ...shadow.card,
     },
     emptyTitle: { color: colors.muted, fontSize: 14, textAlign: 'center' },
     resetBtn: {
       borderRadius: radii.pill,
-      borderWidth: 1,
-      borderColor: colors.teal,
-      paddingHorizontal: 16,
-      paddingVertical: 9,
+      backgroundColor: colors.teal,
+      paddingHorizontal: 18,
+      paddingVertical: 10,
     },
-    resetText: { color: colors.teal, fontWeight: font.extrabold, fontSize: 13 },
+    resetText: { color: colors.white, fontWeight: font.extrabold, fontSize: 13 },
   });

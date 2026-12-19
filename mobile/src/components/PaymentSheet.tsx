@@ -343,7 +343,7 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: radii.md,
       paddingVertical: 11,
       paddingHorizontal: 12,
-      backgroundColor: colors.bg,
+      backgroundColor: colors.card,
     },
     providerActive: { borderColor: colors.teal, borderWidth: 2, backgroundColor: colors.tealSoft },
     providerText: { flex: 1, color: colors.ink, fontSize: 14.5, fontWeight: font.extrabold },

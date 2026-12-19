@@ -3,6 +3,7 @@ import {
   KeyboardAvoidingView,
   Linking,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -10,16 +11,18 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
+import { useIsFocused, useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import { MekanoLogo } from '../components/MekanoLogo';
+import { HeroDecor } from '../components/HeroDecor';
 import { RegisterWizard } from '../components/RegisterWizard';
 import { BouncyPressable } from '../components/Pressable';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useI18n } from '../i18n';
 import { useAppConfig } from '../appConfig';
-import { font, radii, type ThemeColors } from '../theme';
+import { font, radii, shadow, type ThemeColors } from '../theme';
 import type { Garage } from '../types';
 import { notify } from '../components/Notifier';
 
@@ -138,7 +141,8 @@ function SupportLink({ styles }: { styles: Styles }) {
 export function GarageAuthScreen() {
   const { user, login, logout, offline } = useAuth();
   const { t } = useI18n();
-  const { colors } = useTheme();
+  const { colors, gradients } = useTheme();
+  const isFocused = useIsFocused();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const styles = React.useMemo(() => createStyles(colors), [colors]);
   const { width } = useWindowDimensions();
@@ -176,14 +180,25 @@ export function GarageAuthScreen() {
   if (user) {
     return (
       <View style={styles.root}>
+        {isFocused && <StatusBar barStyle="light-content" />}
+        <LinearGradient
+          colors={gradients.hero}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.band, { height: insets.top + 230 }]}
+        >
+          <HeroDecor />
+        </LinearGradient>
         <ScrollView
           contentContainerStyle={[
             styles.scroll,
-            { paddingTop: insets.top + 24, paddingHorizontal: pad },
+            { paddingTop: insets.top + 96, paddingHorizontal: pad },
           ]}
         >
           <View style={styles.card}>
-            <MekanoLogo size={64} showWordmark={false} />
+            <View style={styles.avatarRing}>
+              <MekanoLogo size={64} showWordmark={false} />
+            </View>
             <Text style={styles.cardTitle}>{t('garageSpace')}</Text>
             <View style={styles.profileRow}>
               <Ionicons name="person-circle" size={40} color={colors.teal} />
@@ -222,6 +237,15 @@ export function GarageAuthScreen() {
   /* ===== Login / inscription ===== */
   return (
     <View style={styles.root}>
+      {isFocused && <StatusBar barStyle="light-content" />}
+      <LinearGradient
+        colors={gradients.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.band, { height: insets.top + 230 }]}
+      >
+        <HeroDecor />
+      </LinearGradient>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView
           contentContainerStyle={[
@@ -230,7 +254,7 @@ export function GarageAuthScreen() {
           ]}
           keyboardShouldPersistTaps="handled"
         >
-          <MekanoLogo size={80} />
+          <MekanoLogo size={80} light />
 
           <View style={[styles.card, { marginTop: 28 }]}>
             <Text style={styles.cardTitle}>
@@ -269,7 +293,7 @@ export function GarageAuthScreen() {
             >
               <View style={styles.submit}>
                 <Text style={styles.submitText}>{t('signIn')}</Text>
-                <Ionicons name="arrow-forward" size={17} color={colors.white} />
+                <Ionicons name="arrow-forward" size={17} color={colors.tealDeep} />
               </View>
             </BouncyPressable>
             </>
@@ -294,14 +318,29 @@ export function GarageAuthScreen() {
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.bg },
+    band: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      borderBottomLeftRadius: radii.xl,
+      borderBottomRightRadius: radii.xl,
+      overflow: 'hidden',
+    },
+    avatarRing: {
+      marginTop: -58,
+      padding: 6,
+      borderRadius: 26,
+      backgroundColor: colors.card,
+      ...shadow.card,
+    },
     scroll: { flexGrow: 1, paddingBottom: 40 },
     card: {
-      backgroundColor: colors.bg,
-      borderWidth: 1,
-      borderColor: colors.line,
-      borderRadius: radii.lg,
+      backgroundColor: colors.card,
+      borderRadius: radii.xl,
       padding: 24,
       alignItems: 'center',
+      ...shadow.card,
     },
     cardTitle: {
       fontSize: 21,
@@ -323,10 +362,10 @@ const createStyles = (colors: ThemeColors) =>
       gap: 10,
       alignSelf: 'stretch',
       backgroundColor: colors.field,
-      borderRadius: radii.sm,
-      paddingHorizontal: 14,
-      height: 50,
-      marginBottom: 10,
+      paddingHorizontal: 16,
+      height: 54,
+      borderRadius: 16,
+      marginBottom: 12,
     },
     fieldInput: { flex: 1, color: colors.ink, fontSize: 14.5 },
     submitWrap: {
@@ -340,12 +379,12 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
       gap: 8,
-      paddingVertical: 15,
-      backgroundColor: colors.teal,
+      paddingVertical: 16,
+      backgroundColor: colors.amber,
       borderRadius: radii.pill,
     },
     submitText: {
-      color: colors.white,
+      color: colors.tealDeep,
       fontWeight: font.extrabold,
       fontSize: 15,
     },

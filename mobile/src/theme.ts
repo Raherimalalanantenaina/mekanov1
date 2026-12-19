@@ -1,9 +1,9 @@
 import { Platform } from 'react-native';
 
 /**
- * Design system Mekano — flat chic, en deux modes (clair / sombre).
- * Fond uni, typographies fortes, filets fins (hairlines) à la place des
- * cartes ombrées. Accent principal : le teal du logo, ponctué d'ambre.
+ * Design system Mekano — moderne et doux, en deux modes (clair / sombre).
+ * En-têtes en dégradé teal, cartes arrondies posées sur une ombre légère,
+ * typographies fortes. Accent principal : le teal du logo, ponctué d'ambre.
  */
 
 export const lightColors = {
@@ -20,8 +20,9 @@ export const lightColors = {
   ink: '#101617',
   muted: '#5F6B6C',
   faint: '#9AA6A7',
-  line: '#ECEFEF',
-  bg: '#FFFFFF',
+  line: '#E3EAEA',
+  // Fond très légèrement teinté de teal : les cartes blanches s'en détachent
+  bg: '#F1F6F6',
   card: '#FFFFFF',
   field: '#F4F7F7',
   white: '#FFFFFF',
@@ -74,34 +75,39 @@ export const colors = lightColors;
 
 export const gradients = {
   brand: ['#12717A', '#0F616A'] as const,
-  hero: ['#12717A', '#0D5860'] as const,
+  hero: ['#13808A', '#073F45'] as const,
   amber: ['#F0A72C', '#EC9E1B'] as const,
   tile: ['#12717A', '#0F616A'] as const,
   card: ['#FFFFFF', '#FFFFFF'] as const,
 };
 
 export const radii = {
-  sm: 10,
-  md: 14,
-  lg: 18,
-  xl: 24,
+  sm: 12,
+  md: 16,
+  lg: 20,
+  xl: 32,
   pill: 999,
 };
 
-// Design plat : pas d'ombre sur les surfaces. `float` reste minime,
-// uniquement pour les overlays posés sur la carte.
+// Ombres douces teintées de teal : `card` pour les surfaces posées sur la
+// page, `float` pour ce qui flotte (barre d'onglets, overlays sur la carte).
 export const shadow = {
   card: Platform.select({
-    android: {},
-    default: {},
-  }),
-  float: Platform.select({
     android: { elevation: 3 },
     default: {
-      shadowColor: '#101617',
-      shadowOpacity: 0.08,
-      shadowRadius: 10,
-      shadowOffset: { width: 0, height: 4 },
+      shadowColor: '#074248',
+      shadowOpacity: 0.09,
+      shadowRadius: 18,
+      shadowOffset: { width: 0, height: 8 },
+    },
+  }),
+  float: Platform.select({
+    android: { elevation: 12 },
+    default: {
+      shadowColor: '#074248',
+      shadowOpacity: 0.22,
+      shadowRadius: 20,
+      shadowOffset: { width: 0, height: 8 },
     },
   }),
 };

@@ -501,13 +501,17 @@ export function GarageDetailScreen({ route, navigation }: Props) {
         <View style={styles.actionGrid}>
           {features.whatsapp && phone ? (
             <BouncyPressable onPress={onWhatsApp} style={styles.actionCell}>
-              <Ionicons name="logo-whatsapp" size={18} color="#25D366" />
+              <View style={[styles.actionIcon, { backgroundColor: '#25D36622' }]}>
+                <Ionicons name="logo-whatsapp" size={21} color="#1DA851" />
+              </View>
               <Text style={styles.actionLabel}>WhatsApp</Text>
             </BouncyPressable>
           ) : null}
           {features.share && (
             <BouncyPressable onPress={onShare} style={styles.actionCell}>
-              <Ionicons name="share-social" size={18} color={colors.teal} />
+              <View style={[styles.actionIcon, { backgroundColor: colors.tealSoft }]}>
+                <Ionicons name="share-social" size={20} color={colors.teal} />
+              </View>
               <Text style={styles.actionLabel}>{t('share')}</Text>
             </BouncyPressable>
           )}
@@ -516,7 +520,9 @@ export function GarageDetailScreen({ route, navigation }: Props) {
               onPress={() => setShowQuote(true)}
               style={styles.actionCell}
             >
-              <Ionicons name="document-text" size={18} color={colors.amberDark} />
+              <View style={[styles.actionIcon, { backgroundColor: colors.amberSoft }]}>
+                <Ionicons name="document-text" size={20} color={colors.amberDark} />
+              </View>
               <Text style={styles.actionLabel}>{t('quote')}</Text>
             </BouncyPressable>
           )}
@@ -525,7 +531,9 @@ export function GarageDetailScreen({ route, navigation }: Props) {
               onPress={() => setShowBooking(true)}
               style={styles.actionCell}
             >
-              <Ionicons name="calendar" size={18} color={colors.teal} />
+              <View style={[styles.actionIcon, { backgroundColor: colors.tealSoft }]}>
+                <Ionicons name="calendar" size={20} color={colors.teal} />
+              </View>
               <Text style={styles.actionLabel}>{t('booking')}</Text>
             </BouncyPressable>
           )}
@@ -737,7 +745,7 @@ const createStyles = (colors: ThemeColors) =>
     backgroundColor: colors.bg,
   },
   hero: {
-    paddingBottom: 22,
+    paddingBottom: 26,
     borderBottomLeftRadius: radii.xl,
     borderBottomRightRadius: radii.xl,
     overflow: 'hidden',
@@ -756,17 +764,19 @@ const createStyles = (colors: ThemeColors) =>
     justifyContent: 'center',
   },
   heroIcon: {
-    width: 58,
-    height: 58,
-    borderRadius: radii.md,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    width: 62,
+    height: 62,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
   name: {
     color: colors.white,
-    fontSize: 26,
+    fontSize: 29,
     fontWeight: font.black,
     letterSpacing: -0.4,
   },
@@ -854,10 +864,9 @@ const createStyles = (colors: ThemeColors) =>
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.bg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.md,
+    backgroundColor: colors.card,
+    borderRadius: radii.lg,
+    ...shadow.card,
     padding: 15,
     marginBottom: 10,
   },
@@ -885,13 +894,13 @@ const createStyles = (colors: ThemeColors) =>
   },
   priceService: { color: colors.ink, fontSize: 14 },
   priceValue: { color: colors.teal, fontWeight: font.extrabold, fontSize: 14 },
-  btnWrap: { marginTop: 10, borderRadius: radii.lg, overflow: 'hidden' },
+  btnWrap: { marginTop: 12, borderRadius: radii.lg, overflow: 'hidden', ...shadow.card },
   btn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 9,
-    paddingVertical: 16,
+    paddingVertical: 17,
     borderRadius: radii.lg,
   },
   btnText: { color: colors.white, fontWeight: font.extrabold, fontSize: 15 },
@@ -902,15 +911,21 @@ const createStyles = (colors: ThemeColors) =>
     marginTop: 14,
   },
   actionCell: {
-    width: '30%',
+    width: '22%',
     flexGrow: 1,
     backgroundColor: colors.card,
-    borderRadius: radii.md,
+    borderRadius: radii.lg,
     paddingVertical: 14,
     alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderColor: colors.line,
+    gap: 8,
+    ...shadow.card,
+  },
+  actionIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   actionLabel: { fontSize: 11.5, fontWeight: font.bold, color: colors.ink },
   sectionHead: {
@@ -956,7 +971,7 @@ const createStyles = (colors: ThemeColors) =>
     marginBottom: 14,
   },
   field: {
-    backgroundColor: colors.bg,
+    backgroundColor: colors.card,
     borderRadius: radii.md,
     paddingHorizontal: 14,
     paddingVertical: 12,

@@ -381,7 +381,7 @@ const createStyles = (colors: ThemeColors) =>
       gap: 4,
       borderWidth: 1,
       borderColor: colors.line,
-      backgroundColor: colors.bg,
+      backgroundColor: colors.card,
       borderRadius: radii.pill,
       paddingHorizontal: 11,
       paddingVertical: 6,

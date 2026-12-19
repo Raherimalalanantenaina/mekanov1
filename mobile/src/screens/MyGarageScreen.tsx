@@ -28,6 +28,7 @@ import { GarageCard } from '../components/GarageCard';
 import { LocationPicker, type Coords } from '../components/LocationPicker';
 import { OfflineBanner } from '../components/OfflineBanner';
 import { PlanSection } from '../components/PlanSection';
+import { GradientHeader } from '../components/GradientHeader';
 import { BouncyPressable } from '../components/Pressable';
 import { StatsChart } from '../components/StatsChart';
 import { useAuth } from '../context/AuthContext';
@@ -383,15 +384,7 @@ export function MyGarageScreen({ embedded = false }: { embedded?: boolean } = {}
   return (
     <View style={styles.root}>
       {!embedded && (
-        <View
-          style={[
-            styles.hero,
-            { paddingTop: insets.top + 16, paddingHorizontal: pad },
-          ]}
-        >
-          <Text style={styles.heroTitle}>{t('myGarageTitle')}</Text>
-          <Text style={styles.heroSub}>{t('myGarageSub')}</Text>
-        </View>
+        <GradientHeader title={t('myGarageTitle')} subtitle={t('myGarageSub')} paddingHorizontal={pad} />
       )}
 
       <OfflineBanner offline={offline} />
@@ -848,18 +841,16 @@ const createStyles = (colors: ThemeColors) =>
   planHintText: { flex: 1, color: colors.ink, fontSize: 12, lineHeight: 17 },
   planServicesHint: { color: colors.muted, fontSize: 11.5, marginTop: -4, marginBottom: 8 },
   form: {
-    backgroundColor: colors.bg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.md,
+    backgroundColor: colors.card,
+    borderRadius: radii.lg,
+    ...shadow.card,
     padding: 18,
     marginBottom: 18,
   },
   notice: {
-    backgroundColor: colors.bg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.md,
+    backgroundColor: colors.card,
+    borderRadius: radii.lg,
+    ...shadow.card,
     padding: 18,
     marginBottom: 14,
     alignItems: 'center',
@@ -1049,7 +1040,7 @@ const createStyles = (colors: ThemeColors) =>
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.card,
     borderRadius: radii.pill,
     paddingHorizontal: 11,
     paddingVertical: 7,
@@ -1069,7 +1060,7 @@ const createStyles = (colors: ThemeColors) =>
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.card,
     borderRadius: radii.md,
     paddingVertical: 10,
     borderWidth: 1,

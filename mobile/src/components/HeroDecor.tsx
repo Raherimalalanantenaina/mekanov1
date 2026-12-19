@@ -29,10 +29,10 @@ const styles = StyleSheet.create({
   },
   small: { width: 70, height: 70, bottom: -20, left: 40 },
   amber: {
-    width: 46,
-    height: 46,
-    top: 26,
-    left: -14,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    width: 54,
+    height: 54,
+    bottom: 18,
+    right: -16,
+    backgroundColor: 'rgba(240,167,44,0.22)',
   },
 });

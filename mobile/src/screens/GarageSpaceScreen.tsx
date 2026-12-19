@@ -2,14 +2,14 @@ import React, { useCallback, useState } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fetchReceivedAppointments, fetchReceivedQuotes } from '../api/client';
+import { GradientHeader, headerSegment } from '../components/GradientHeader';
 import { BouncyPressable } from '../components/Pressable';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useI18n } from '../i18n';
 import { useSync } from '../sync';
-import { font, radii, type ThemeColors } from '../theme';
+import { font, type ThemeColors } from '../theme';
 import { MyGarageScreen } from './MyGarageScreen';
 import { GarageInboxScreen } from './GarageInboxScreen';
 
@@ -20,7 +20,6 @@ export function GarageSpaceScreen() {
   const { colors } = useTheme();
   const { t } = useI18n();
   const styles = React.useMemo(() => createStyles(colors), [colors]);
-  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const pad = width < 360 ? 14 : 18;
   const [section, setSection] = useState<Section>('sheet');
@@ -62,24 +61,22 @@ export function GarageSpaceScreen() {
 
   return (
     <View style={styles.root}>
-      <View style={[styles.hero, { paddingTop: insets.top + 16, paddingHorizontal: pad }]}>
-        <Text style={styles.heroTitle}>{t('myGarageTitle')}</Text>
-        <Text style={styles.heroSub}>{t('myGarageSub')}</Text>
-        <View style={styles.segment}>
+      <GradientHeader title={t('myGarageTitle')} subtitle={t('myGarageSub')} paddingHorizontal={pad}>
+        <View style={headerSegment.bar}>
           {segments.map((s) => {
             const active = section === s.key;
             return (
               <BouncyPressable
                 key={s.key}
                 onPress={() => setSection(s.key)}
-                style={[styles.segBtn, active && styles.segBtnActive]}
+                style={[headerSegment.btn, active && headerSegment.btnActive]}
               >
                 <Ionicons
                   name={s.icon}
                   size={16}
-                  color={active ? colors.white : colors.muted}
+                  color={active ? colors.teal : 'rgba(255,255,255,0.85)'}
                 />
-                <Text style={[styles.segText, active && styles.segTextActive]}>
+                <Text style={[headerSegment.text, active && { color: colors.teal }]}>
                   {s.label}
                 </Text>
                 {s.key === 'messages' && pending > 0 && (
@@ -93,7 +90,7 @@ export function GarageSpaceScreen() {
             );
           })}
         </View>
-      </View>
+      </GradientHeader>
 
       {/* Les deux vues restent montées pour ne pas perdre un formulaire en cours */}
       <View style={[styles.body, section !== 'sheet' && styles.hidden]}>
@@ -109,36 +106,6 @@ export function GarageSpaceScreen() {
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.bg },
-    hero: { paddingBottom: 12 },
-    heroTitle: {
-      color: colors.ink,
-      fontSize: 27,
-      fontWeight: font.black,
-      letterSpacing: -0.6,
-    },
-    heroSub: { color: colors.muted, fontSize: 12.5, marginTop: 4 },
-    segment: {
-      flexDirection: 'row',
-      gap: 6,
-      marginTop: 14,
-      padding: 4,
-      borderRadius: radii.pill,
-      backgroundColor: colors.card,
-      borderWidth: 1,
-      borderColor: colors.line,
-    },
-    segBtn: {
-      flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: 6,
-      paddingVertical: 9,
-      borderRadius: radii.pill,
-    },
-    segBtnActive: { backgroundColor: colors.teal },
-    segText: { color: colors.muted, fontWeight: font.bold, fontSize: 13 },
-    segTextActive: { color: colors.white },
     badge: {
       minWidth: 18,
       height: 18,
@@ -148,9 +115,9 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    badgeActive: { backgroundColor: colors.white },
+    badgeActive: { backgroundColor: colors.teal },
     badgeText: { color: colors.white, fontSize: 10.5, fontWeight: font.extrabold },
-    badgeTextActive: { color: colors.teal },
+    badgeTextActive: { color: colors.white },
     body: { flex: 1 },
     hidden: { display: 'none' },
   });

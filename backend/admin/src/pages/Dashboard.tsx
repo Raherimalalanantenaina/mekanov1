@@ -3,7 +3,7 @@ import { api } from '../api';
 import { useI18n } from '../i18n';
 import { PLAN_IDS, type Stats } from '../types';
 import { Loader, PageHead, PlanBadge } from '../ui';
-import { mdiCashMultiple, mdiChartBar, mdiCrownOutline, mdiGarageVariant, mdiRefresh, mdiTableLarge, mdiViewDashboardOutline } from '@mdi/js';
+import { mdiGiftOutline, mdiChartBar, mdiCrownOutline, mdiGarageVariant, mdiRefresh, mdiTableLarge, mdiViewDashboardOutline } from '@mdi/js';
 import { MdiIcon } from '../CategoryIcon';
 import { useAppConfig } from '../useAppConfig';
 
@@ -51,15 +51,24 @@ export function Dashboard() {
 
   return (
     <>
-      <PageHead title={t('navDashboard')} icon={mdiViewDashboardOutline}>
+      <PageHead title={t('navDashboard')} icon={mdiViewDashboardOutline} />
+
+      <section className="welcome">
+        <div>
+          <small>{t('overview')} · {t('monthlyRevenue')}</small>
+          <div className="big">
+            {revenue.toLocaleString('fr-FR')} <span>Ar</span>
+          </div>
+          <p>{t('revenueHint')}</p>
+        </div>
         <button className="btn" onClick={load}>
           <MdiIcon path={mdiRefresh} size={17} /> {t('refresh')}
         </button>
-      </PageHead>
+      </section>
 
-      <div className="grid stats" style={{ marginBottom: 16 }}>
+      <div className="grid stats" style={{ marginBottom: 18 }}>
         <div className="stat">
-          <span className="stat-icon" style={{ background: 'var(--teal-soft)', color: 'var(--teal)' }}>
+          <span className="stat-icon">
             <MdiIcon path={mdiGarageVariant} size={26} />
           </span>
           <div>
@@ -68,7 +77,7 @@ export function Dashboard() {
           </div>
         </div>
         <div className="stat">
-          <span className="stat-icon" style={{ background: 'var(--amber-soft)', color: '#b26a00' }}>
+          <span className="stat-icon">
             <MdiIcon path={mdiCrownOutline} size={26} />
           </span>
           <div>
@@ -77,12 +86,12 @@ export function Dashboard() {
           </div>
         </div>
         <div className="stat">
-          <span className="stat-icon" style={{ background: 'var(--success-soft)', color: 'var(--success)' }}>
-            <MdiIcon path={mdiCashMultiple} size={26} />
+          <span className="stat-icon" style={{ background: 'var(--teal-soft)', color: 'var(--teal)' }}>
+            <MdiIcon path={mdiGiftOutline} size={26} />
           </span>
           <div>
-            <div className="value">{ar(revenue)}</div>
-            <div className="label">{t('monthlyRevenue')}</div>
+            <div className="value">{rows.filter((r) => r.price === 0).reduce((s, r) => s + r.count, 0).toLocaleString('fr-FR')}</div>
+            <div className="label">{t('freeGarages')}</div>
           </div>
         </div>
       </div>
@@ -155,9 +164,6 @@ export function Dashboard() {
               </tr>
             </tbody>
           </table>
-          <p className="hint" style={{ padding: '0 16px 12px' }}>
-            {t('revenueHint')}
-          </p>
         </div>
       </div>
     </>
