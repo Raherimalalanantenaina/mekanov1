@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@600&family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
   --teal: #12717a;
@@ -2307,16 +2307,38 @@ body {
   overflow: hidden;
 }
 
-.sidebar::after {
+/* Ruban d'atelier : rayures ambre, comme le marquage au sol d'un garage */
+.sidebar::after,
+.welcome::after {
   content: '';
   position: absolute;
-  width: 220px;
-  height: 220px;
-  right: -110px;
-  bottom: 70px;
-  border-radius: 50%;
-  border: 36px solid rgba(240, 167, 44, 0.1);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  background: repeating-linear-gradient(-55deg, var(--amber) 0 10px, transparent 10px 20px);
+  opacity: 0.9;
   pointer-events: none;
+}
+
+h1,
+.welcome .big,
+.stat .value,
+.login-side h2,
+.brand strong {
+  font-family: 'Archivo Black', Inter, system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.hand {
+  font-family: Caveat, cursive;
+  font-weight: 600;
+  color: var(--amber);
+  font-size: 1.75em;
+  line-height: 1;
+  display: inline-block;
+  transform: rotate(-2deg);
 }
 
 .nav a {
@@ -2447,26 +2469,13 @@ tbody tr:nth-child(even) td {
   flex-wrap: wrap;
   padding: 30px 32px;
   margin-bottom: 18px;
-  border-radius: 28px;
+  border-radius: 20px;
   color: #fff;
   background:
-    radial-gradient(420px 260px at 85% 120%, rgba(240, 167, 44, 0.35), transparent 70%),
-    radial-gradient(360px 220px at 0% 0%, rgba(47, 168, 180, 0.35), transparent 70%),
-    linear-gradient(135deg, var(--teal), var(--teal-deep));
+    linear-gradient(180deg, var(--teal), #0e5f67);
   box-shadow: 0 24px 48px -22px rgba(7, 66, 72, 0.7);
 }
 
-.welcome::after {
-  content: '';
-  position: absolute;
-  width: 280px;
-  height: 280px;
-  right: -90px;
-  top: -120px;
-  border-radius: 50%;
-  border: 44px solid rgba(255, 255, 255, 0.06);
-  pointer-events: none;
-}
 
 .welcome small {
   display: block;
@@ -2527,7 +2536,7 @@ tbody tr:nth-child(even) td {
   bottom: 96px;
   border-radius: 50%;
   border: 22px solid var(--amber);
-  opacity: 0.9;
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -2559,4 +2568,50 @@ tbody tr:nth-child(even) td {
   .welcome {
     padding: 24px 22px;
   }
+}
+
+.welcome .hello {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.welcome .today {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: capitalize;
+}
+
+.welcome .big {
+  font-size: clamp(30px, 4.6vw, 42px);
+  letter-spacing: -0.01em;
+}
+
+.stats > .stat:not(.warn):nth-child(1) {
+  background: linear-gradient(180deg, var(--teal), #0e5f67);
+}
+
+.stats > .stat:not(.warn):nth-child(2) {
+  background: var(--amber);
+}
+
+.card,
+.stat {
+  border-radius: 18px;
+}
+
+.login-side::after {
+  width: auto;
+  height: 9px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: none;
+  border-radius: 0;
+  background: repeating-linear-gradient(-55deg, var(--amber) 0 12px, transparent 12px 24px);
+}
+
+.login-side {
+  background: linear-gradient(180deg, var(--teal), #0b4a51);
 }

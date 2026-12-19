@@ -91,7 +91,7 @@ function buildTheme(mode: ThemeMode, primary: string, accent: string) {
     colors,
     gradients: {
       brand: [primary, mix(primary, '#000000', 0.15)] as const,
-      hero: [mix(primary, '#FFFFFF', 0.06), mix(primary, '#000000', 0.45)] as const,
+      hero: [primary, mix(primary, '#000000', 0.18)] as const,
       amber: [accent, mix(accent, '#000000', 0.06)] as const,
     },
   };

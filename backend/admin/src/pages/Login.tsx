@@ -41,6 +41,9 @@ export function Login({ onLogin }: { onLogin: (token: string, email: string) => 
         <div>
           <h2>{t('appTitle')}</h2>
           <p>{t('loginSubtitle')}</p>
+          <p className="hand" style={{ marginTop: 28, maxWidth: 380, lineHeight: 1.15 }}>
+            {t('loginTagline')}
+          </p>
         </div>
         <span style={{ fontSize: 12, opacity: 0.6 }}>© Mekano</span>
       </aside>

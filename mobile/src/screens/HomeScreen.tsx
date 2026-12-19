@@ -21,7 +21,6 @@ import * as Location from 'expo-location';
 import { fetchGarages, getFavorites, toggleFavorite, trackGarage } from '../api/client';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { GarageCard, GarageCardSkeleton } from '../components/GarageCard';
-import { HeroDecor } from '../components/HeroDecor';
 import { OfflineBanner } from '../components/OfflineBanner';
 import { BouncyPressable } from '../components/Pressable';
 import { useAuth } from '../context/AuthContext';
@@ -30,7 +29,7 @@ import { isOpenNow } from '../hours';
 import { useI18n } from '../i18n';
 import { configText, garageFeatures, useAppConfig } from '../appConfig';
 import { localized } from '../serviceCatalog';
-import { font, radii, shadow, type ThemeColors } from '../theme';
+import { font, fonts, radii, shadow, type ThemeColors } from '../theme';
 import type { Garage } from '../types';
 import type { RootStackParamList } from '../navigation/types';
 import { notify } from '../components/Notifier';
@@ -166,48 +165,55 @@ export function HomeScreen() {
 
   const filtersActive = onlyOpen || onlyFav || sort === 'rating';
 
+  // Bonjour / Bonsoir selon l'heure du téléphone
+  const hour = new Date().getHours();
+  const greeting = hour >= 18 || hour < 4 ? t('greetEvening') : t('greetMorning');
+
+  // Carrousel : les garages ouverts les plus proches, seulement sans filtre
+  const nearbyOpen = useMemo(() => displayed.filter((g) => isOpenNow(g)).slice(0, 6), [displayed]);
+  const showNearby =
+    !loading && nearbyOpen.length >= 2 && !filtersActive && !q && !activeCategory;
+
+  // Cartes de catégories : couleurs qui alternent, comme des étiquettes d'atelier
+  const catPalette = [
+    { bg: colors.teal, fg: colors.white },
+    { bg: colors.amber, fg: colors.tealDeep },
+    { bg: colors.tealDeep, fg: colors.white },
+    { bg: colors.card, fg: colors.teal },
+  ];
+
   const listHeader = (
     <View>
-      {/* Types de service */}
+      <Text style={styles.section}>{t('needTitle')}</Text>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         style={{ marginHorizontal: -pad }}
         contentContainerStyle={{ gap: 10, paddingHorizontal: pad, paddingVertical: 4 }}
       >
-        {[null, ...catalog].map((c) => {
+        {[null, ...catalog].map((c, i) => {
           const active = c ? activeCategory === c.id : activeCategory === null;
+          const dimmed = activeCategory !== null && !active;
+          const tone = catPalette[i % catPalette.length];
           return (
             <BouncyPressable
               key={c?.id ?? '__all'}
               onPress={() => applyCategory(c?.id ?? null)}
-              style={styles.catTile}
+              style={[styles.catCard, { backgroundColor: tone.bg }, dimmed && { opacity: 0.45 }]}
             >
-              {active ? (
-                <LinearGradient
-                  colors={gradients.hero}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.catIcon}
-                >
-                  {c ? (
-                    <CategoryIcon category={c} size={24} color={colors.white} />
-                  ) : (
-                    <Ionicons name="apps" size={22} color={colors.white} />
-                  )}
-                </LinearGradient>
+              {c ? (
+                <CategoryIcon category={c} size={26} color={tone.fg} />
               ) : (
-                <View style={[styles.catIcon, styles.catIconIdle]}>
-                  {c ? (
-                    <CategoryIcon category={c} size={24} color={colors.teal} />
-                  ) : (
-                    <Ionicons name="apps" size={22} color={colors.teal} />
-                  )}
-                </View>
+                <Ionicons name="apps" size={24} color={tone.fg} />
               )}
-              <Text style={[styles.catLabel, active && styles.catLabelActive]} numberOfLines={2}>
+              <Text style={[styles.catLabel, { color: tone.fg }]} numberOfLines={2}>
                 {c ? localized(c, lang) : t('allSubtypes')}
               </Text>
+              {active && activeCategory !== null && (
+                <View style={styles.catCheck}>
+                  <Ionicons name="checkmark" size={13} color={colors.white} />
+                </View>
+              )}
             </BouncyPressable>
           );
         })}
@@ -217,7 +223,7 @@ export function HomeScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          style={{ marginHorizontal: -pad, marginTop: 10 }}
+          style={{ marginHorizontal: -pad, marginTop: 12 }}
           contentContainerStyle={{ gap: 6, paddingHorizontal: pad }}
         >
           {[null, ...currentCategory.subtypes].map((s) => {
@@ -229,7 +235,7 @@ export function HomeScreen() {
                 onPress={() => setActiveService((prev) => (prev === value ? null : value))}
                 style={[styles.subChip, active && styles.subChipActive]}
               >
-                {active && <Ionicons name="checkmark" size={13} color={colors.teal} />}
+                {active && <Ionicons name="checkmark" size={13} color={colors.white} />}
                 <Text style={[styles.subChipText, active && styles.subChipTextActive]}>
                   {s ? localized(s, lang) : t('allSubtypes')}
                 </Text>
@@ -239,7 +245,50 @@ export function HomeScreen() {
         </ScrollView>
       )}
 
-      {/* Tri et filtres rapides */}
+      {/* Ouverts près de toi */}
+      {showNearby && (
+        <>
+          <View style={styles.sectionRow}>
+            <Text style={styles.section}>{t('openNearby')}</Text>
+            <View style={styles.liveDot} />
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ marginHorizontal: -pad }}
+            contentContainerStyle={{ gap: 12, paddingHorizontal: pad, paddingBottom: 6 }}
+          >
+            {nearbyOpen.map((g, i) => (
+              <GarageCard
+                key={g.id}
+                garage={g}
+                index={i}
+                variant="cover"
+                isFavorite={favorites.includes(g.id)}
+                onToggleFavorite={() => onToggleFav(g.id)}
+                onPress={() => openDetail(g)}
+              />
+            ))}
+          </ScrollView>
+        </>
+      )}
+
+      {/* Tous les garages : titre, compteur, tri et filtres */}
+      <View style={styles.sectionRow}>
+        <Text style={styles.section}>{t('allGarages')}</Text>
+        {!loading && (
+          <View style={styles.countPill}>
+            <Text style={styles.countText}>{displayed.length}</Text>
+          </View>
+        )}
+        <View style={{ flex: 1 }} />
+        {!loading && syncedAt && (
+          <Text style={styles.sync}>
+            {isOfflineData ? `${t('cache')} · ` : ''}
+            {new Date(syncedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+          </Text>
+        )}
+      </View>
       <View style={styles.toolbar}>
         <BouncyPressable
           onPress={() => setSort((m) => (m === 'distance' ? 'rating' : 'distance'))}
@@ -248,25 +297,25 @@ export function HomeScreen() {
           <Ionicons
             name={sort === 'distance' ? 'navigate-outline' : 'star'}
             size={14}
-            color={sort === 'rating' ? colors.tealDeep : colors.ink}
+            color={sort === 'rating' ? colors.white : colors.ink}
           />
           <Text style={[styles.toolText, sort === 'rating' && styles.toolTextActive]}>
             {sort === 'distance' ? t('sortDistance') : t('sortRating')}
           </Text>
-          <Ionicons name="swap-vertical" size={13} color={sort === 'rating' ? colors.tealDeep : colors.faint} />
+          <Ionicons name="swap-vertical" size={13} color={sort === 'rating' ? colors.white : colors.faint} />
         </BouncyPressable>
         <BouncyPressable
           onPress={() => setOnlyOpen((v) => !v)}
           style={[styles.tool, onlyOpen && styles.toolActive]}
         >
-          <Ionicons name={onlyOpen ? 'time' : 'time-outline'} size={14} color={onlyOpen ? colors.tealDeep : colors.ink} />
+          <Ionicons name={onlyOpen ? 'time' : 'time-outline'} size={14} color={onlyOpen ? colors.white : colors.ink} />
           <Text style={[styles.toolText, onlyOpen && styles.toolTextActive]}>{t('openNow')}</Text>
         </BouncyPressable>
         <BouncyPressable
           onPress={() => setOnlyFav((v) => !v)}
           style={[styles.tool, onlyFav && styles.toolActive]}
         >
-          <Ionicons name={onlyFav ? 'heart' : 'heart-outline'} size={14} color={onlyFav ? colors.tealDeep : colors.ink} />
+          <Ionicons name={onlyFav ? 'heart' : 'heart-outline'} size={14} color={onlyFav ? colors.white : colors.ink} />
           <Text style={[styles.toolText, onlyFav && styles.toolTextActive]}>{t('favorites')}</Text>
         </BouncyPressable>
         {filtersActive && (
@@ -282,20 +331,6 @@ export function HomeScreen() {
           </BouncyPressable>
         )}
       </View>
-
-      <View style={styles.listHeader}>
-        <Text style={styles.listTitle}>
-          {loading
-            ? t('loadingGarages')
-            : t(displayed.length > 1 ? 'garageMany' : 'garageOne', { n: displayed.length })}
-        </Text>
-        {!loading && syncedAt && (
-          <Text style={styles.sync}>
-            {isOfflineData ? `${t('cache')} · ` : ''}
-            {new Date(syncedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
-          </Text>
-        )}
-      </View>
     </View>
   );
 
@@ -306,10 +341,9 @@ export function HomeScreen() {
       <LinearGradient
         colors={gradients.hero}
         start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.header, { paddingTop: insets.top + 14, paddingHorizontal: pad }]}
+        end={{ x: 0, y: 1 }}
+        style={[styles.header, { paddingTop: insets.top + 12, paddingHorizontal: pad }]}
       >
-        <HeroDecor />
         <View style={styles.brandRow}>
           <View style={styles.brandLogoWrap}>
             <Image
@@ -318,12 +352,15 @@ export function HomeScreen() {
               resizeMode="contain"
             />
           </View>
-          <Text style={styles.brand} numberOfLines={1}>
-            {config.appName}
-          </Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.greet}>{greeting}</Text>
+            <Text style={styles.brand} numberOfLines={1}>
+              {config.appName}
+            </Text>
+          </View>
           {config.features.sos && (
             <BouncyPressable onPress={onSos} style={styles.sosBtn}>
-              <Ionicons name="flash" size={14} color={colors.white} />
+              <Ionicons name="warning" size={14} color={colors.white} />
               <Text style={styles.sosText}>{t('sos')}</Text>
             </BouncyPressable>
           )}
@@ -331,16 +368,15 @@ export function HomeScreen() {
 
         <Text style={styles.heroTitle}>
           {configText(config.texts.heroTitle1, lang, t('heroTitle1'))}
-          {'\n'}
-          <Text style={{ color: colors.amber }}>
-            {configText(config.texts.heroTitle2, lang, t('heroTitle2'))}
-          </Text>
+        </Text>
+        <Text style={styles.heroHand}>
+          {configText(config.texts.heroTitle2, lang, t('heroTitle2'))}
         </Text>
       </LinearGradient>
 
       {/* Recherche à cheval sur le bas de l'en-tête */}
       <View style={[styles.searchWrap, { marginHorizontal: pad }]}>
-        <Ionicons name="search" size={19} color={colors.teal} />
+        <Ionicons name="location-outline" size={19} color={colors.teal} />
         <TextInput
           value={q}
           onChangeText={setQ}
@@ -362,7 +398,7 @@ export function HomeScreen() {
           />
         )}
         <BouncyPressable onPress={() => search()} style={styles.searchBtn}>
-          <Ionicons name="arrow-forward" size={18} color={colors.tealDeep} />
+          <Ionicons name="search" size={18} color={colors.tealDeep} />
         </BouncyPressable>
       </View>
 
@@ -426,6 +462,7 @@ export function HomeScreen() {
           <GarageCard
             garage={item}
             index={index}
+            variant="row"
             isFavorite={favorites.includes(item.id)}
             onToggleFavorite={() => onToggleFav(item.id)}
             onPress={() => openDetail(item)}
@@ -440,137 +477,167 @@ const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.bg },
     header: {
-      paddingBottom: 46,
-      borderBottomLeftRadius: radii.xl,
-      borderBottomRightRadius: radii.xl,
-      overflow: 'hidden',
+      paddingBottom: 44,
+      borderBottomLeftRadius: 26,
+      borderBottomRightRadius: 26,
     },
-    brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    brandRow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
     brandLogoWrap: {
-      width: 40,
-      height: 40,
-      borderRadius: 14,
+      width: 42,
+      height: 42,
+      borderRadius: 12,
       backgroundColor: colors.white,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    brandLogo: { width: 30, height: 30 },
-    brand: { flex: 1, color: colors.white, fontSize: 19, fontWeight: font.black, letterSpacing: 0.2 },
+    brandLogo: { width: 32, height: 32 },
+    greet: { color: 'rgba(255,255,255,0.72)', fontSize: 12.5, fontWeight: font.semibold },
+    brand: { color: colors.white, fontSize: 17, fontWeight: font.black, letterSpacing: 0.2 },
     sosBtn: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 5,
       backgroundColor: colors.danger,
-      borderRadius: radii.pill,
-      paddingHorizontal: 14,
+      borderRadius: 10,
+      paddingHorizontal: 12,
       paddingVertical: 9,
-      borderWidth: 2,
-      borderColor: 'rgba(255,255,255,0.3)',
     },
-    sosText: { color: colors.white, fontWeight: font.black, fontSize: 12.5, letterSpacing: 0.5 },
+    sosText: { color: colors.white, fontWeight: font.black, fontSize: 12.5, letterSpacing: 1 },
     heroTitle: {
+      fontFamily: fonts.display,
       color: colors.white,
-      fontSize: 31,
-      fontWeight: font.black,
-      letterSpacing: -0.8,
-      lineHeight: 36,
+      fontSize: 26,
+      lineHeight: 31,
       marginTop: 22,
+    },
+    // 2e ligne « écrite à la main », légèrement penchée
+    heroHand: {
+      fontFamily: fonts.hand,
+      color: colors.amber,
+      fontSize: 33,
+      lineHeight: 36,
+      marginTop: 2,
+      marginLeft: 2,
+      transform: [{ rotate: '-2deg' }],
     },
     searchWrap: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 10,
       backgroundColor: colors.card,
-      borderRadius: 22,
-      paddingLeft: 18,
-      paddingRight: 7,
-      height: 60,
-      marginTop: -30,
+      borderRadius: 16,
+      paddingLeft: 16,
+      paddingRight: 6,
+      height: 56,
+      marginTop: -28,
       zIndex: 2,
       ...shadow.float,
     },
     search: { flex: 1, fontSize: 15.5, color: colors.ink },
     searchBtn: {
-      width: 46,
-      height: 46,
-      borderRadius: 16,
+      width: 44,
+      height: 44,
+      borderRadius: 12,
       backgroundColor: colors.amber,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    // Types de service : tuiles icône + libellé
-    catTile: { width: 76, alignItems: 'center', gap: 7 },
-    catIcon: {
-      width: 60,
-      height: 60,
-      borderRadius: 20,
+    // Titres de section en lettrage d'enseigne
+    section: {
+      fontFamily: fonts.display,
+      fontSize: 17,
+      color: colors.ink,
+      marginTop: 18,
+      marginBottom: 10,
+    },
+    sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    liveDot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.success,
+      marginTop: 8,
+    },
+    countPill: {
+      backgroundColor: colors.tealDeep,
+      borderRadius: 7,
+      paddingHorizontal: 7,
+      paddingVertical: 1,
+      marginTop: 8,
+    },
+    countText: { color: colors.white, fontSize: 12, fontWeight: font.black },
+    // Cartes de catégories
+    catCard: {
+      width: 104,
+      height: 96,
+      borderRadius: 16,
+      padding: 12,
+      justifyContent: 'space-between',
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.line,
+      ...shadow.card,
+    },
+    catLabel: { fontSize: 12.5, fontWeight: font.extrabold, lineHeight: 15 },
+    catCheck: {
+      position: 'absolute',
+      top: 8,
+      right: 8,
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      backgroundColor: colors.tealDeep,
+      borderWidth: 2,
+      borderColor: colors.white,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    catIconIdle: { backgroundColor: colors.card, ...shadow.card },
-    catLabel: {
-      fontSize: 11.5,
-      fontWeight: font.bold,
-      color: colors.muted,
-      textAlign: 'center',
-      lineHeight: 14,
-    },
-    catLabelActive: { color: colors.teal, fontWeight: font.black },
     subChip: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 4,
       height: 32,
       paddingHorizontal: 13,
-      borderRadius: radii.pill,
+      borderRadius: 9,
       backgroundColor: colors.card,
-      borderWidth: 1.5,
-      borderColor: 'transparent',
+      borderWidth: 1,
+      borderColor: colors.line,
     },
-    subChipActive: { backgroundColor: colors.tealSoft, borderColor: colors.teal },
-    subChipText: { color: colors.muted, fontSize: 12, fontWeight: font.semibold },
-    subChipTextActive: { color: colors.teal, fontWeight: font.extrabold },
+    subChipActive: { backgroundColor: colors.teal, borderColor: colors.teal },
+    subChipText: { color: colors.muted, fontSize: 12.5, fontWeight: font.semibold },
+    subChipTextActive: { color: colors.white, fontWeight: font.extrabold },
     // Tri / filtres
     toolbar: {
       flexDirection: 'row',
       alignItems: 'center',
       flexWrap: 'wrap',
       gap: 8,
-      marginTop: 16,
+      marginBottom: 12,
     },
     tool: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      height: 36,
-      paddingHorizontal: 14,
-      borderRadius: radii.pill,
+      height: 34,
+      paddingHorizontal: 12,
+      borderRadius: 9,
       backgroundColor: colors.card,
       borderWidth: 1,
       borderColor: colors.line,
     },
-    toolActive: { backgroundColor: colors.amber, borderColor: colors.amber },
+    toolActive: { backgroundColor: colors.tealDeep, borderColor: colors.tealDeep },
     toolText: { fontSize: 12.5, fontWeight: font.bold, color: colors.ink },
-    toolTextActive: { color: colors.tealDeep, fontWeight: font.extrabold },
+    toolTextActive: { color: colors.white },
     toolClear: {
-      width: 36,
-      height: 36,
-      borderRadius: radii.pill,
+      width: 34,
+      height: 34,
+      borderRadius: 9,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.card,
       borderWidth: 1,
       borderColor: colors.line,
     },
-    listHeader: {
-      flexDirection: 'row',
-      alignItems: 'flex-end',
-      justifyContent: 'space-between',
-      marginTop: 22,
-      marginBottom: 12,
-    },
-    listTitle: { fontSize: 21, fontWeight: font.black, color: colors.ink, letterSpacing: -0.5 },
-    sync: { fontSize: 11, color: colors.faint, marginBottom: 3 },
+    sync: { fontSize: 11, color: colors.faint, marginTop: 8 },
     // Vide / erreur
     empty: { alignItems: 'center', paddingTop: 40, paddingHorizontal: 24, gap: 12 },
     emptyIcon: {

@@ -22,7 +22,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useI18n } from '../i18n';
 import { useAppConfig } from '../appConfig';
-import { font, radii, shadow, type ThemeColors } from '../theme';
+import { font, fonts, radii, shadow, type ThemeColors } from '../theme';
 import type { Garage } from '../types';
 import { notify } from '../components/Notifier';
 
@@ -343,11 +343,11 @@ const createStyles = (colors: ThemeColors) =>
       ...shadow.card,
     },
     cardTitle: {
-      fontSize: 21,
-      fontWeight: font.black,
+      fontFamily: fonts.display,
+      fontSize: 20,
       color: colors.ink,
       marginTop: 10,
-      letterSpacing: -0.3,
+      textAlign: 'center',
     },
     cardSub: {
       color: colors.muted,

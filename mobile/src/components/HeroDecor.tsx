@@ -1,38 +1,40 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTheme } from '../context/ThemeContext';
 
-/** Cercles décoratifs translucides pour les en-têtes en dégradé. */
+const STRIPES = Array.from({ length: 60 }, (_, i) => i);
+
+/**
+ * Bande « ruban d'atelier » : fines rayures diagonales ambre posées en bas
+ * d'un en-tête, comme le marquage au sol d'un garage.
+ */
 export function HeroDecor() {
+  const { colors } = useTheme();
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <View style={[styles.circle, styles.big]} />
-      <View style={[styles.circle, styles.medium]} />
-      <View style={[styles.circle, styles.small]} />
-      <View style={[styles.circle, styles.amber]} />
+    <View pointerEvents="none" style={styles.strip}>
+      {STRIPES.map((i) => (
+        <View key={i} style={[styles.stripe, { backgroundColor: colors.amber }]} />
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  circle: {
+  strip: {
     position: 'absolute',
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 7,
+    flexDirection: 'row',
+    overflow: 'hidden',
+    opacity: 0.9,
   },
-  big: { width: 220, height: 220, top: -80, right: -60 },
-  medium: {
-    width: 130,
-    height: 130,
-    top: 40,
-    right: 30,
-    backgroundColor: 'rgba(255,255,255,0.05)',
-  },
-  small: { width: 70, height: 70, bottom: -20, left: 40 },
-  amber: {
-    width: 54,
-    height: 54,
-    bottom: 18,
-    right: -16,
-    backgroundColor: 'rgba(240,167,44,0.22)',
+  stripe: {
+    width: 9,
+    height: 24,
+    marginTop: -8,
+    marginRight: 11,
+    transform: [{ rotate: '35deg' }],
   },
 });

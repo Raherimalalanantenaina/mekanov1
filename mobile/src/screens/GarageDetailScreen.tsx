@@ -36,7 +36,7 @@ import { isOpenNow } from '../hours';
 import { useI18n } from '../i18n';
 import { garageFeatures, planName, useAppConfig } from '../appConfig';
 import { categoryLabel, garageCategoryIds } from '../serviceCatalog';
-import { font, radii, shadow, type ThemeColors } from '../theme';
+import { font, fonts, radii, shadow, type ThemeColors } from '../theme';
 import type { Garage, Review } from '../types';
 import type { RootStackParamList } from '../navigation/types';
 import { notify } from '../components/Notifier';
@@ -158,6 +158,7 @@ export function GarageDetailScreen({ route, navigation }: Props) {
 
   // Options globales de l'app ET fonctionnalités de l'offre du garage
   const pf = garageFeatures(garage);
+  const heroPhoto = pf.photos ? garage.photos?.[0] : undefined;
   const features = {
     ...pf,
     whatsapp: config.features.whatsapp && pf.whatsapp,
@@ -284,6 +285,12 @@ export function GarageDetailScreen({ route, navigation }: Props) {
         end={{ x: 1, y: 1 }}
         style={[styles.hero, { paddingTop: insets.top + 10, paddingHorizontal: pad }]}
       >
+        {heroPhoto ? (
+          <>
+            <Image source={{ uri: heroPhoto }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            <View style={styles.heroPhotoShade} />
+          </>
+        ) : null}
         <HeroDecor />
         <View style={styles.heroTop}>
           <BouncyPressable onPress={() => navigation.goBack()} style={styles.back}>
@@ -304,9 +311,13 @@ export function GarageDetailScreen({ route, navigation }: Props) {
           </BouncyPressable>
         </View>
 
-        <View style={styles.heroIcon}>
-          <Ionicons name="construct" size={30} color={colors.amber} />
-        </View>
+        {heroPhoto ? (
+          <View style={{ height: 70 }} />
+        ) : (
+          <View style={styles.heroIcon}>
+            <Ionicons name="construct" size={30} color={colors.amber} />
+          </View>
+        )}
         <Text style={styles.name}>{garage.name}</Text>
         <View style={styles.heroMeta}>
           <Ionicons name="location" size={13} color="rgba(255,255,255,0.8)" />
@@ -775,10 +786,14 @@ const createStyles = (colors: ThemeColors) =>
     marginBottom: 12,
   },
   name: {
+    fontFamily: fonts.display,
     color: colors.white,
-    fontSize: 29,
-    fontWeight: font.black,
-    letterSpacing: -0.4,
+    fontSize: 26,
+    lineHeight: 31,
+  },
+  heroPhotoShade: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(5,28,31,0.58)',
   },
   heroMeta: {
     flexDirection: 'row',
@@ -935,7 +950,7 @@ const createStyles = (colors: ThemeColors) =>
     marginTop: 22,
     marginBottom: 10,
   },
-  sectionTitle: { fontSize: 16, fontWeight: font.extrabold, color: colors.ink },
+  sectionTitle: { fontFamily: fonts.display, fontSize: 16, color: colors.ink },
   link: { color: colors.teal, fontWeight: font.bold, fontSize: 13 },
   emptyReviews: { color: colors.muted, fontSize: 13 },
   reviewCard: {

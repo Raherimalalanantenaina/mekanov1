@@ -55,7 +55,15 @@ export function Dashboard() {
 
       <section className="welcome">
         <div>
-          <small>{t('overview')} · {t('monthlyRevenue')}</small>
+          <div className="hello">
+            <span className="hand">{new Date().getHours() >= 18 ? t('greetEvening') : t('greetMorning')}</span>
+            {lang === 'fr' && (
+              <span className="today">
+                {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+              </span>
+            )}
+          </div>
+          <small>{t('monthlyRevenue')}</small>
           <div className="big">
             {revenue.toLocaleString('fr-FR')} <span>Ar</span>
           </div>

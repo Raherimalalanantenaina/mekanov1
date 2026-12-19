@@ -75,7 +75,7 @@ export const colors = lightColors;
 
 export const gradients = {
   brand: ['#12717A', '#0F616A'] as const,
-  hero: ['#13808A', '#073F45'] as const,
+  hero: ['#12717A', '#0D5F67'] as const,
   amber: ['#F0A72C', '#EC9E1B'] as const,
   tile: ['#12717A', '#0F616A'] as const,
   card: ['#FFFFFF', '#FFFFFF'] as const,
@@ -93,12 +93,12 @@ export const radii = {
 // page, `float` pour ce qui flotte (barre d'onglets, overlays sur la carte).
 export const shadow = {
   card: Platform.select({
-    android: { elevation: 3 },
+    android: { elevation: 2 },
     default: {
       shadowColor: '#074248',
-      shadowOpacity: 0.09,
-      shadowRadius: 18,
-      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.07,
+      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 4 },
     },
   }),
   float: Platform.select({
@@ -110,6 +110,16 @@ export const shadow = {
       shadowOffset: { width: 0, height: 8 },
     },
   }),
+};
+
+/**
+ * Polices : `display` (Archivo Black, lettrage d'enseigne d'atelier) pour les
+ * titres, `hand` (Caveat, écriture manuscrite) pour quelques petites touches.
+ * Chargées au démarrage dans App.tsx. Ne pas leur ajouter de fontWeight.
+ */
+export const fonts = {
+  display: 'ArchivoBlack',
+  hand: 'Caveat',
 };
 
 export const font = {

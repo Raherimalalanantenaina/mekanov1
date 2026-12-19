@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
-import { font, radii } from '../theme';
+import { font, fonts, radii } from '../theme';
 import { HeroDecor } from './HeroDecor';
 
 /**
@@ -76,9 +76,9 @@ const styles = StyleSheet.create({
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 30,
-    fontWeight: font.black,
-    letterSpacing: -0.8,
+    fontFamily: fonts.display,
+    fontSize: 26,
+    lineHeight: 32,
   },
   sub: { color: 'rgba(255,255,255,0.78)', fontSize: 13.5, marginTop: 5, lineHeight: 19 },
   children: { marginTop: 18 },

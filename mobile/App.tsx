@@ -1,6 +1,7 @@
 import React from 'react';
 import { StatusBar, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppConfigProvider } from './src/appConfig';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
@@ -15,13 +16,18 @@ import { SyncRunner } from './src/sync';
 function Boot() {
   const { loading, user } = useAuth();
   const { mode, gradients } = useTheme();
+  // Polices des titres ; en cas d'échec on continue avec la police système
+  const [fontsLoaded, fontError] = useFonts({
+    ArchivoBlack: require('./assets/fonts/ArchivoBlack-Regular.ttf'),
+    Caveat: require('./assets/fonts/Caveat.ttf'),
+  });
 
   // Enregistre le jeton push au démarrage, puis à chaque connexion garage
   // (pour associer le compte au jeton côté serveur).
   React.useEffect(() => {
     if (!loading) registerForPush();
   }, [loading, user?.id]);
-  if (loading) {
+  if (loading || (!fontsLoaded && !fontError)) {
     return (
       <LinearGradient colors={gradients.hero} style={styles.splash}>
         <MekanoLogo size={110} light />
